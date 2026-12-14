@@ -58,7 +58,7 @@ amnezia_kmod2go_body()
 	pri1=$(wg genkey)
 	pri2=$(wg genkey)
 
-	wg1=$(jexec wgtest1 ifconfig wg create name wg1 debug)
+	wg1=$(jexec wgtest1 ifconfig $(wg_iftype) create name wg1 debug)
 	atf_check -s exit:0 -o ignore -x echo "$pri1 |" \
 		jexec wgtest1 awg set $wg1 listen-port 12345 private-key /dev/stdin
 	pub1=$(jexec wgtest1 awg show $wg1 public-key)
@@ -137,7 +137,7 @@ amnezia_go2kmod_body()
 	pri1=$(wg genkey)
 	pri2=$(wg genkey)
 
-	wg1=$(jexec wgtest1 ifconfig wg create name wg1 debug)
+	wg1=$(jexec wgtest1 ifconfig $(wg_iftype) create name wg1 debug)
 	atf_check -s exit:0 -o ignore -x echo "$pri1 |" \
 		jexec wgtest1 awg set $wg1 listen-port 12345 private-key /dev/stdin
 	pub1=$(jexec wgtest1 awg show $wg1 public-key)

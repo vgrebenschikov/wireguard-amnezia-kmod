@@ -26,5 +26,7 @@ CFLAGS+=        -I${.CURDIR:H:H}
 
 .include <bsd.test.mk>
 
+# Default driver is if_wg(4). Override for the port-renamed module, e.g.:
+#   WG_KMOD=if_amn make test
 test: all
 	kyua test

@@ -46,7 +46,7 @@ padding_mtu_body()
 	local endpoint1=192.0.2.1 endpoint2=192.0.2.2
 	local tunnel1=198.51.100.1 tunnel2=198.51.100.2
 
-	kldload -n if_wg || atf_skip "This test requires if_wg"
+	wg_require_kmod
 	vnet_init
 	epair=$(vnet_mkepair)
 	vnet_mkjail wgtest1 ${epair}a
@@ -57,8 +57,8 @@ padding_mtu_body()
 	pri1=$(awg genkey) || atf_fail "Could not generate first key"
 	pri2=$(awg genkey) || atf_fail "Could not generate second key"
 	header_key=$(awg genkey) || atf_fail "Could not generate header key"
-	wg1=$(jexec wgtest1 ifconfig wg create)
-	wg2=$(jexec wgtest2 ifconfig wg create)
+	wg1=$(jexec wgtest1 ifconfig $(wg_iftype) create)
+	wg2=$(jexec wgtest2 ifconfig $(wg_iftype) create)
 	printf '%s\n' "$pri1" | jexec wgtest1 awg set "$wg1" \
 	    listen-port 12345 private-key /dev/stdin ||
 	    atf_fail "Could not set first private key"

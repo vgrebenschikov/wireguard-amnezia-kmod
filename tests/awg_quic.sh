@@ -58,12 +58,12 @@ awg_quic_body()
 
 	awg_cfg=$(awg_config)
 
-	wg1=$(jexec wgtest1 ifconfig wg create debug name wg1)
+	wg1=$(jexec wgtest1 ifconfig $(wg_iftype) create debug name wg1)
 	atf_check -s exit:0 -o ignore -x "echo $pri1 |" \
 		jexec wgtest1 wg set $wg1 listen-port 12345 private-key /dev/stdin
 	pub1=$(jexec wgtest1 wg show $wg1 public-key)
 
-	wg2=$(jexec wgtest2 ifconfig wg create name wg2 debug)
+	wg2=$(jexec wgtest2 ifconfig $(wg_iftype) create name wg2 debug)
 	atf_check -s exit:0 -o ignore -x "echo $pri2 |" \
 		jexec wgtest2 wg set $wg2 listen-port 12345 private-key /dev/stdin
 	pub2=$(jexec wgtest2 wg show $wg2 public-key)

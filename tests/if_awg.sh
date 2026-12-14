@@ -56,12 +56,12 @@ wg_basic_body()
 
 	awg_cfg=$(awg_config)
 
-	wg1=$(jexec wgtest1 ifconfig wg create debug name wg1)
+	wg1=$(jexec wgtest1 ifconfig $(wg_iftype) create debug name wg1)
 	atf_check -s exit:0 -o ignore -x "echo $pri1 |" \
 		jexec wgtest1 wg set $wg1 listen-port 12345 private-key /dev/stdin
 	pub1=$(jexec wgtest1 wg show $wg1 public-key)
 
-	wg2=$(jexec wgtest2 ifconfig wg create name wg2 debug)
+	wg2=$(jexec wgtest2 ifconfig $(wg_iftype) create name wg2 debug)
 	atf_check -s exit:0 -o ignore -x "echo $pri2 |" \
 		jexec wgtest2 wg set $wg2 listen-port 12345 private-key /dev/stdin
 	pub2=$(jexec wgtest2 wg show $wg2 public-key)
@@ -108,7 +108,7 @@ wg_basic_crossaf_body()
 	local endpoint1 endpoint2 tunnel1 tunnel2
 	local testnet testlocal testremote
 
-	kldload -n if_wg || atf_skip "This test requires if_wg and could not load it"
+	wg_require_kmod
 
 	pri1=$(wg genkey)
 	pri2=$(wg genkey)
@@ -134,13 +134,13 @@ wg_basic_crossaf_body()
 	jexec wgtest1 ifconfig ${epair}a ${endpoint1}/24 up
 	jexec wgtest2 ifconfig ${epair}b ${endpoint2}/24 up
 
-	wg1=$(jexec wgtest1 ifconfig wg create debug)
+	wg1=$(jexec wgtest1 ifconfig $(wg_iftype) create debug)
 	echo "$pri1" | jexec wgtest1 wg set $wg1 listen-port 12345 \
 		private-key /dev/stdin
 	pub1=$(jexec wgtest1 wg show $wg1 public-key)
 	jexec wgtest1 awg set $wg1 $awg_cfg
 
-	wg2=$(jexec wgtest2 ifconfig wg create debug)
+	wg2=$(jexec wgtest2 ifconfig $(wg_iftype) create debug)
 	echo "$pri2" | jexec wgtest2 wg set $wg2 listen-port 12345 \
 		private-key /dev/stdin
 	pub2=$(jexec wgtest2 wg show $wg2 public-key)
@@ -192,7 +192,7 @@ wg_basic_netmap_body()
 		local endpoint1 endpoint2 tunnel1 tunnel2 tunnel3 tunnel4
 	local pid status
 
-	kldload -n if_wg || atf_skip "This test requires if_wg and could not load it"
+	wg_require_kmod
 	kldload -n netmap || atf_skip "This test requires netmap and could not load it"
 
 	pri1=$(wg genkey)
@@ -217,11 +217,11 @@ wg_basic_netmap_body()
 	jexec wgtest1 ifconfig ${epair}a ${endpoint1}/24 up
 	jexec wgtest2 ifconfig ${epair}b ${endpoint2}/24 up
 
-	wg1=$(jexec wgtest1 ifconfig wg create debug)
+	wg1=$(jexec wgtest1 ifconfig $(wg_iftype) create debug)
 	echo "$pri1" | jexec wgtest1 wg set $wg1 listen-port 12345 \
 		private-key /dev/stdin
 	pub1=$(jexec wgtest1 wg show $wg1 public-key)
-	wg2=$(jexec wgtest2 ifconfig wg create debug)
+	wg2=$(jexec wgtest2 ifconfig $(wg_iftype) create debug)
 	echo "$pri2" | jexec wgtest2 wg set $wg2 listen-port 12345 \
 		private-key /dev/stdin
 	pub2=$(jexec wgtest2 wg show $wg2 public-key)
@@ -247,7 +247,7 @@ wg_basic_netmap_body()
 	atf_check -s exit:0 -o ignore \
 		jexec wgtest2 sysctl net.inet.ip.forwarding=1
 
-	jexec wgtest1 $(atf_get_srcdir)/bridge -w 0 -i netmap:wg0 -i netmap:wg0^ &
+	jexec wgtest1 $(atf_get_srcdir)/bridge -w 0 -i netmap:$wg1 -i netmap:$wg1^ &
 	pid=$!
 
 	# Generous timeout since the handshake takes some time.
@@ -291,7 +291,7 @@ wg_key_peerdev_shared_body()
 	local epair pri1 pub1 wg1
 		local endpoint1 tunnel1
 
-	kldload -n if_wg || atf_skip "This test requires if_wg and could not load it"
+	wg_require_kmod
 
 	pri1=$(wg genkey)
 
@@ -302,7 +302,7 @@ wg_key_peerdev_shared_body()
 
 	awg_cfg=$(awg_config)
 
-	wg1=$(jexec wgtest1 ifconfig wg create debug)
+	wg1=$(jexec wgtest1 ifconfig $(wg_iftype) create debug)
 	echo "$pri1" | jexec wgtest1 wg set $wg1 listen-port 12345 \
 		private-key /dev/stdin
 	pub1=$(jexec wgtest1 wg show $wg1 public-key)
@@ -337,7 +337,7 @@ wg_key_peerdev_makeshared_body()
 	local epair pri1 pub1 pri2 wg1 wg2
 		local endpoint1 tunnel1
 
-	kldload -n if_wg || atf_skip "This test requires if_wg and could not load it"
+	wg_require_kmod
 
 	pri1=$(wg genkey)
 	pri2=$(wg genkey)
@@ -349,11 +349,11 @@ wg_key_peerdev_makeshared_body()
 
 	awg_cfg=$(awg_config)
 
-	wg1=$(jexec wgtest1 ifconfig wg create debug)
+	wg1=$(jexec wgtest1 ifconfig $(wg_iftype) create debug)
 	echo "$pri1" | jexec wgtest1 wg set $wg1 listen-port 12345 \
 		private-key /dev/stdin
 	pub1=$(jexec wgtest1 wg show $wg1 public-key)
-	wg2=$(jexec wgtest1 ifconfig wg create debug)
+	wg2=$(jexec wgtest1 ifconfig $(wg_iftype) create debug)
 	echo "$pri2" | jexec wgtest1 wg set $wg2 listen-port 12345 \
 		private-key /dev/stdin
 
@@ -394,7 +394,7 @@ wg_vnet_parent_routing_body()
 	local pri1 pri2 pub1 pub2 wg1 wg2
 		local tunnel1 tunnel2
 
-	kldload -n if_wg
+	wg_require_kmod
 
 	pri1=$(wg genkey)
 	pri2=$(wg genkey)
@@ -404,8 +404,8 @@ wg_vnet_parent_routing_body()
 
 	vnet_init
 
-	wg1=$(ifconfig wg create debug)
-	wg2=$(ifconfig wg create debug)
+	wg1=$(ifconfig $(wg_iftype) create debug)
+	wg2=$(ifconfig $(wg_iftype) create debug)
 
 	vnet_mkjail wgtest1 ${wg1}
 	vnet_mkjail wgtest2 ${wg2}
@@ -472,7 +472,7 @@ wg_allowedip_incremental_body()
 	local pri1 pri2 pub1 pub2 wg1
 	local tunnel1 tunnel2 tunnel3
 
-	kldload -n if_wg || atf_skip "This test requires if_wg and could not load it"
+	wg_require_kmod
 
 	pri1=$(wg genkey)
 	pri2=$(wg genkey)
@@ -486,7 +486,7 @@ wg_allowedip_incremental_body()
 
 	awg_cfg=$(awg_config)
 
-	wg1=$(jexec wgtest1 ifconfig wg create debug)
+	wg1=$(jexec wgtest1 ifconfig $(wg_iftype) create debug)
 	echo "$pri1" | jexec wgtest1 wg set $wg1 private-key /dev/stdin
 	pub1=$(jexec wgtest1 wg show $wg1 public-key)
 
@@ -555,7 +555,7 @@ wg_allowedip_incremental_inet6_body()
 	local pri1 pri2 pub1 pub2 wg1
 	local tunnel1 tunnel2
 
-	kldload -n if_wg || atf_skip "This test requires if_wg and could not load it"
+	wg_require_kmod
 
 	pri1=$(wg genkey)
 	pri2=$(wg genkey)
@@ -568,7 +568,7 @@ wg_allowedip_incremental_inet6_body()
 
 	awg_cfg=$(awg_config)
 
-	wg1=$(jexec wgtest1 ifconfig wg create debug)
+	wg1=$(jexec wgtest1 ifconfig $(wg_iftype) create debug)
 	echo "$pri1" | jexec wgtest1 wg set $wg1 private-key /dev/stdin
 	pub1=$(jexec wgtest1 wg show $wg1 public-key)
 
@@ -615,7 +615,7 @@ wg_allowedip_incremental_stealing_body()
 	local regex2 regex3
 	local tunnel1 tunnel2
 
-	kldload -n if_wg || atf_skip "This test requires if_wg and could not load it"
+	wg_require_kmod
 
 	pri1=$(wg genkey)
 	pri2=$(wg genkey)
@@ -634,7 +634,7 @@ wg_allowedip_incremental_stealing_body()
 
 	awg_cfg=$(awg_config)
 
-	wg1=$(jexec wgtest1 ifconfig wg create debug)
+	wg1=$(jexec wgtest1 ifconfig $(wg_iftype) create debug)
 	echo "$pri1" | jexec wgtest1 wg set $wg1 private-key /dev/stdin
 	pub1=$(jexec wgtest1 wg show $wg1 public-key)
 
@@ -701,12 +701,12 @@ awg_long_wait_body()
 	# timers instead of the deliberately shortened AWG3 ranges.
 	awg_cfg=$(awg2_config)
 
-	wg1=$(jexec wgtest1 ifconfig wg create debug name wg1)
+	wg1=$(jexec wgtest1 ifconfig $(wg_iftype) create debug name wg1)
 	atf_check -s exit:0 -o ignore -x "echo $pri1 |" \
 		jexec wgtest1 wg set $wg1 listen-port 12345 private-key /dev/stdin
 	pub1=$(jexec wgtest1 wg show $wg1 public-key)
 
-	wg2=$(jexec wgtest2 ifconfig wg create name wg2 debug)
+	wg2=$(jexec wgtest2 ifconfig $(wg_iftype) create name wg2 debug)
 	atf_check -s exit:0 -o ignore -x "echo $pri2 |" \
 		jexec wgtest2 wg set $wg2 listen-port 12345 private-key /dev/stdin
 	pub2=$(jexec wgtest2 wg show $wg2 public-key)

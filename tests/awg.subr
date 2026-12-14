@@ -1,3 +1,24 @@
+# Driver under test. Defaults match in-tree if_wg(4).
+#   WG_KMOD=if_amn kyua test
+# Cloner name is WG_KMOD with the leading "if_" stripped, unless WG_IFTYPE is set.
+wg_kmod() {
+	echo "${WG_KMOD:-if_wg}"
+}
+
+wg_iftype() {
+	if [ -n "${WG_IFTYPE}" ]; then
+		echo "${WG_IFTYPE}"
+		return
+	fi
+	_kmod=$(wg_kmod)
+	echo "${_kmod#if_}"
+}
+
+wg_require_kmod() {
+	_kmod=$(wg_kmod)
+	kldload -n "$_kmod" || atf_skip "This test requires ${_kmod} and could not load it"
+}
+
 hp() {
 	local max32bit=4294967295
 	local h=$(jot -r 1 5 $max32bit)
@@ -136,7 +157,7 @@ setup_vnet_jails() {
 	local endpoint1=$1 endpoint2=$2
 	local epair1 epair2
 
-	kldload -n if_wg || atf_skip "This test requires if_wg and could not load it"
+	wg_require_kmod
 	kldload -n if_bridge || atf_skip "This test requires if_bridge and could not load it"
 
 	jail -r wgtest1 2> /dev/null || true

@@ -43,9 +43,9 @@ awg_configuration_body()
 	local epair pri1 pri2 pub1 pub2 wg1 wg2
 		local endpoint1 endpoint2 tunnel1 tunnel2
 
-	kldload -n if_wg || atf_skip "This test requires if_wg and could not load it"
+	wg_require_kmod
 
-	wg=$(ifconfig wg create debug)
+	wg=$(ifconfig $(wg_iftype) create debug)
 	awgcfg=$(awg_config)
 
 	setup_debug
@@ -128,9 +128,9 @@ awg_constraints_body()
 	local epair pri1 pri2 pub1 pub2 wg1 wg2
 		local endpoint1 endpoint2 tunnel1 tunnel2
 
-	kldload -n if_wg || atf_skip "This test requires if_wg and could not load it"
+	wg_require_kmod
 
-	wg=$(ifconfig wg create debug)
+	wg=$(ifconfig $(wg_iftype) create debug)
 
 	# jc/jmin/jmax
 
@@ -273,9 +273,9 @@ awg3_parameters_body()
 {
 	local wg peer_pri peer_pub key key_file zero_key_file
 
-	kldload -n if_wg || atf_skip "This test requires if_wg and could not load it"
+	wg_require_kmod
 
-	wg=$(ifconfig wg create debug)
+	wg=$(ifconfig $(wg_iftype) create debug)
 	key_file=/tmp/awg3-parameter-test.key
 	zero_key_file=/tmp/awg3-parameter-test-zero.key
 	umask 077
@@ -353,7 +353,7 @@ wide_range_parameters_body()
 	local epair pri1 pri2 pub1 pub2 wg1 wg2
 		local endpoint1 endpoint2 tunnel1 tunnel2
 
-	kldload -n if_wg || atf_skip "This test requires if_wg and could not load it"
+	wg_require_kmod
 
 	pri1=$(wg genkey)
 	pri2=$(wg genkey)
@@ -375,12 +375,12 @@ wide_range_parameters_body()
 	jexec wgtest1 ifconfig ${epair}a ${endpoint1}/24 up
 	jexec wgtest2 ifconfig ${epair}b ${endpoint2}/24 up
 
-	wg1=$(jexec wgtest1 ifconfig wg create debug)
+	wg1=$(jexec wgtest1 ifconfig $(wg_iftype) create debug)
 	echo "$pri1" | jexec wgtest1 wg set $wg1 listen-port 12345 \
 		private-key /dev/stdin
 	pub1=$(jexec wgtest1 wg show $wg1 public-key)
 
-	wg2=$(jexec wgtest2 ifconfig wg create debug)
+	wg2=$(jexec wgtest2 ifconfig $(wg_iftype) create debug)
 	echo "$pri2" | jexec wgtest2 wg set $wg2 listen-port 12345 \
 		private-key /dev/stdin
 	pub2=$(jexec wgtest2 wg show $wg2 public-key)
@@ -424,7 +424,7 @@ mtu_body()
 	local epair pri1 pri2 pub1 pub2 wg1 wg2
 		local endpoint1 endpoint2 tunnel1 tunnel2
 
-	kldload -n if_wg || atf_skip "This test requires if_wg and could not load it"
+	wg_require_kmod
 
 	pri1=$(wg genkey)
 	pri2=$(wg genkey)
@@ -449,12 +449,12 @@ mtu_body()
 	jexec wgtest1 ifconfig ${epair}a ${endpoint1}/24 up
 	jexec wgtest2 ifconfig ${epair}b ${endpoint2}/24 up
 
-	wg1=$(jexec wgtest1 ifconfig wg create)
+	wg1=$(jexec wgtest1 ifconfig $(wg_iftype) create)
 	echo "$pri1" | jexec wgtest1 wg set $wg1 listen-port 12345 \
 		private-key /dev/stdin
 	pub1=$(jexec wgtest1 wg show $wg1 public-key)
 
-	wg2=$(jexec wgtest2 ifconfig wg create)
+	wg2=$(jexec wgtest2 ifconfig $(wg_iftype) create)
 	echo "$pri2" | jexec wgtest2 wg set $wg2 listen-port 12345 \
 		private-key /dev/stdin
 	pub2=$(jexec wgtest2 wg show $wg2 public-key)
