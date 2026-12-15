@@ -1211,9 +1211,18 @@ wg_send(struct wg_softc *sc, struct wg_endpoint *e, struct mbuf *m)
 	so4 = atomic_load_ptr(&so->so_so4);
 	so6 = atomic_load_ptr(&so->so_so6);
 	if (e->e_remote.r_sa.sa_family == AF_INET && so4 != NULL)
+#if __FreeBSD_version >= 1600033
+		/* Kernel sosend() no longer takes a uio, only an mbuf. */
+		ret = sosend(so4, sa, m, control, 0, curthread);
+#else
 		ret = sosend(so4, sa, NULL, m, control, 0, curthread);
+#endif
 	else if (e->e_remote.r_sa.sa_family == AF_INET6 && so6 != NULL)
+#if __FreeBSD_version >= 1600033
+		ret = sosend(so6, sa, m, control, 0, curthread);
+#else
 		ret = sosend(so6, sa, NULL, m, control, 0, curthread);
+#endif
 	else {
 		ret = ENOTCONN;
 		m_freem(control);
